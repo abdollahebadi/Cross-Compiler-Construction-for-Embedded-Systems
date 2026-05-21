@@ -7,7 +7,7 @@
 
 This repository contains all build scripts, Dockerfiles, crosstool-NG configurations, and toolchain verification scripts from **Cross-Compiler Construction for Embedded Systems** — ARM Systems Programming Series, Book 1.
 
-Every script is organised to mirror the book's chapter structure exactly. File names are prefixed with their execution order so the sequence is self-evident without needing to cross-reference the book.
+Every script is organised to mirror the book's chapter structure exactly. In chapters with multiple scripts, numeric prefixes enforce the correct execution order. In chapters with a single script, the file is named descriptively without a prefix.
 
 ---
 
@@ -36,55 +36,57 @@ Every script is organised to mirror the book's chapter structure exactly. File n
 
 ## 📁 Repository Structure
 
-The repository mirrors the book's part and chapter structure:
+The repository mirrors the book's part and chapter structure. Part folders are named descriptively since there are only five of them. Chapter folders use number-only names (`ch01`, `ch02` etc.) for brevity — the book is the reference for what each chapter covers.
+
+Scripts are named descriptively when a chapter folder contains a single script. When a chapter folder contains multiple scripts that must be run in sequence, a numeric prefix (`01-`, `02-` etc.) enforces the correct execution order.
 
 ```
 cross-compiler-construction/
 │
 ├── part0-foundations/
-│   └── ch02-setting-up-the-development-environment/
+│   └── ch02/
 │       └── install-deps.sh
 │
 ├── part1-crosstool-ng/
-│   ├── ch03-building-armv7/
+│   ├── ch03/
 │   │   └── armv7-tinkerboard.config
-│   └── ch04-understanding-output/
+│   └── ch04/
 │       └── inspect-sysroot.sh
 │
 ├── part2-manual-gcc/
-│   ├── ch02-armv7-generic/
+│   ├── ch02/
 │   │   ├── 01-build-binutils.sh
 │   │   ├── 02-build-gcc-stage1.sh
 │   │   ├── 03-build-glibc-headers.sh
 │   │   ├── 04-build-gcc-stage2.sh
 │   │   └── 05-build-glibc-full.sh
-│   ├── ch03-armv8-musl/
+│   ├── ch03/
 │   │   ├── 01-build-binutils.sh
 │   │   ├── 02-build-gcc-stage1.sh
 │   │   ├── 03-build-musl-headers.sh
 │   │   ├── 04-build-gcc-stage2.sh
 │   │   └── 05-build-musl-full.sh
-│   └── ch04-crosstool-ng-musl/
+│   └── ch04/
 │       └── armv8-rpi4-musl.config
 │
 ├── part3-clang-llvm/
-│   ├── ch02-building-llvm/
-│   │   └── 01-build-llvm.sh
-│   └── ch03-kernel-compilation/
-│       └── 01-build-kernel-clang.sh
+│   ├── ch02/
+│   │   └── build-llvm.sh
+│   └── ch03/
+│       └── build-kernel-clang.sh
 │
 ├── part4-docker/
-│   ├── ch02-containerizing-gcc/
+│   ├── ch02/
 │   │   ├── Dockerfile.armv7-gcc
 │   │   └── Dockerfile.armv8-gcc
-│   └── ch03-containerizing-clang/
+│   └── ch03/
 │       └── Dockerfile.clang
 │
 └── part5-deployment/
-    ├── ch04-end-to-end-workflow/
+    ├── ch04/
     │   └── Dockerfile.target
-    └── ch07-custom-base-image/
-        └── 01-build-base-image.sh
+    └── ch07/
+        └── build-base-image.sh
 ```
 
 ---
@@ -93,17 +95,17 @@ cross-compiler-construction/
 
 ### Prerequisites
 
-All builds in this book are performed on an **Ubuntu 24.04 LTS** host.
+All builds in this book are performed on an **Ubuntu 24.04 LTS** host inside a KVM virtual machine — see Part 0, Chapter 2 of the book for the full rationale and VM configuration guide.
 
-Run the host setup script from Part 0 to install all required dependencies:
+Run the host setup script to install all required build dependencies, create the workspace directory structure, install Docker Engine, and enable multi-architecture ARM support:
 
 ```bash
-cd part0-foundations/host-setup/
-chmod +x 01-install-deps.sh
-./01-install-deps.sh
+cd part0-foundations/ch02/
+chmod +x install-deps.sh
+./install-deps.sh
 ```
 
-Full setup instructions including the `~/cross/` directory structure, Docker Engine installation, and environment variable configuration are covered in **Part 0, Chapter 2** of the book.
+Full setup instructions including VM configuration, the `~/cross/` directory structure, and a walkthrough of what the script does at each step are covered in **Part 0, Chapter 2** of the book.
 
 ### Directory Structure Convention
 
@@ -121,17 +123,25 @@ All builds use a consistent directory layout under `~/cross/`:
 
 ## 📋 How to Use This Repository
 
-Each script in a chapter folder corresponds directly to a step in the book. The numeric prefix tells you the execution order:
+Each script corresponds directly to a step in the book. In chapter folders with multiple scripts, the numeric prefix tells you the execution order:
 
 ```bash
-# Example: Part 2, Chapter 2 — ARMv7-A manual build
-cd part2-manual-gcc/ch02-armv7-generic/
+# Example: Part 2, Chapter 2 — ARMv7-A manual GCC build
+cd part2-manual-gcc/ch02/
 
 ./01-build-binutils.sh
 ./02-build-gcc-stage1.sh
 ./03-build-glibc-headers.sh
 ./04-build-gcc-stage2.sh
 ./05-build-glibc-full.sh
+```
+
+In chapter folders with a single script, just run it directly:
+
+```bash
+# Example: Part 0, Chapter 2 — host setup
+cd part0-foundations/ch02/
+./install-deps.sh
 ```
 
 > **Important:** Do not skip steps or run them out of order. The three-stage GCC bootstrap has strict ordering requirements — each script depends on the output of the previous one. The book explains why at each stage.
@@ -164,7 +174,7 @@ By following the book and running the scripts in this repository you will have b
 
 ## ✍️ Author
 
-**Abdollah Ebadi** — Software and embedded systems engineer with 15+ years of experience across robotics, IoT, mobile development, and low-level systems programming.
+**Abdollah Ebadi** — Software and embedded systems engineer with 17+ years of experience across robotics, IoT, mobile development, and low-level systems programming.
 
 - 🌐 Website: https://abdollahebadi.github.io
 - 📚 Book: https://leanpub.com/cross-compilerconstructionforembeddedsystemsahands-onguidewithgccclanganddocker
